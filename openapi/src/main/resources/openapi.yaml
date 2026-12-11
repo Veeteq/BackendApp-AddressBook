@@ -213,9 +213,7 @@ components:
           type: string
       required:
         - country
-        - postcode
         - city
-        - street
     ContactRequest:
       type: object
       discriminator:

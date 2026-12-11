@@ -238,7 +238,7 @@ class ContactControllerIT {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.detail").value("Contact not found: " + id))
                 .andExpect(jsonPath("$.instance").value("/api/addressbook/contacts/" + id))
-                .andExpect(jsonPath("$.code").value("CONTACT_NOT_FOUND"));;
+                .andExpect(jsonPath("$.code").value("CONTACT_NOT_FOUND"));
     }
 
     @Test
@@ -259,7 +259,7 @@ class ContactControllerIT {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.detail").value("Changing contact type is not supported"))
                 .andExpect(jsonPath("$.instance").exists())
-                .andExpect(jsonPath("$.code").value("CONTACT_TYPE_CHANGE_NOT_ALLOWED"));;
+                .andExpect(jsonPath("$.code").value("CONTACT_TYPE_CHANGE_NOT_ALLOWED"));
     }
 
     @Test
@@ -281,7 +281,7 @@ class ContactControllerIT {
                 .andExpect(jsonPath("$.title").value("Validation failed"))
                 .andExpect(jsonPath("$.detail").value("Request validation failed"))
                 .andExpect(jsonPath("$.errors.firstName").exists())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));;
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
     }
 
     @Test
@@ -300,7 +300,7 @@ class ContactControllerIT {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.title").value("Invalid request body"))
                 .andExpect(jsonPath("$.detail").value("Request body could not be read"))
-                .andExpect(jsonPath("$.code").value("INVALID_REQUEST_BODY"));;
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST_BODY"));
     }
 
     private String personJson() {
