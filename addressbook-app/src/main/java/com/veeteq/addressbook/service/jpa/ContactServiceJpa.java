@@ -10,6 +10,8 @@ import com.veeteq.addressbook.repository.ContactRepository;
 import com.veeteq.addressbook.repository.UtilityRepository;
 import com.veeteq.addressbook.rest.dto.*;
 import com.veeteq.addressbook.service.ContactService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class ContactServiceJpa implements ContactService {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ContactServiceJpa.class);
 
     private final ContactRepository contactRepository;
     private final ContactMapper contactMapper;

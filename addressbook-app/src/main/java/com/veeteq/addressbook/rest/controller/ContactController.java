@@ -1,6 +1,5 @@
 package com.veeteq.addressbook.rest.controller;
 
-import com.veeteq.addressbook.mapper.ContactMapper;
 import com.veeteq.addressbook.rest.api.ContactsApi;
 import com.veeteq.addressbook.rest.dto.ContactDto;
 import com.veeteq.addressbook.rest.dto.ContactRequestDto;
@@ -26,11 +25,9 @@ public class ContactController implements ContactsApi {
     private final static Logger LOGGER = LoggerFactory.getLogger(ContactController.class.getSimpleName());
 
     private final ContactService contactService;
-    private final ContactMapper contactMapper;
 
-    public ContactController(ContactService contactService, ContactMapper contactMapper) {
+    public ContactController(ContactService contactService) {
         this.contactService = contactService;
-        this.contactMapper = contactMapper;
     }
 
     @Override

@@ -40,3 +40,10 @@ management:
       enabled: true
   security:
     enabled: false
+
+application:
+  cors:
+    allowed-origins:
+      - http://localhost:4201
+      - http://192.168.56.104:4201
+      - http://192.168.10.10:4201
