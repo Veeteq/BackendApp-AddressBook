@@ -1,5 +1,7 @@
 package com.veeteq.addressbook.exception;
 
+import com.veeteq.addressbook.integration.postcode.PostalCodeIntegrationException;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
@@ -11,13 +13,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.net.URI;
 import java.util.ConcurrentModificationException;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
-    private static final Logger LOG = LoggerFactory.getLogger(GlobalExceptionHandler.class.getSimpleName());
+    private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class.getSimpleName());
 
     @ExceptionHandler(ContactNotFoundException.class)
     public ProblemDetail handleContactNotFoundException(ContactNotFoundException exception) {
@@ -78,7 +81,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleException(Exception exception) {
-        LOG.error("Unhandled exception", exception);
+        LOGGER.error("Unhandled exception", exception);
 
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"An unexpected error occurred");
 
@@ -86,5 +89,39 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         problemDetail.setProperty("code", ErrorCode.INTERNAL_SERVER_ERROR);
 
         return problemDetail;
+    }
+
+    @ExceptionHandler(PostalCodeIntegrationException.class)
+    public ResponseEntity<ProblemDetail> handlePostalCodeIntegrationException(PostalCodeIntegrationException exc, HttpServletRequest request) {
+        HttpStatus status = switch (exc.getCode()) {
+            case "POSTAL_CODE_QUOTA_EXCEEDED",
+                 "POSTAL_CODE_RATE_LIMITED" -> HttpStatus.SERVICE_UNAVAILABLE;
+            case "POSTAL_CODE_TIMEOUT" -> HttpStatus.GATEWAY_TIMEOUT;
+            default -> HttpStatus.BAD_GATEWAY;
+        };
+
+        ProblemDetail problem = ProblemDetail.forStatus(status);
+
+        problem.setTitle("Postal code lookup unavailable");
+        problem.setDetail(getPostalCodeErrorMessage(exc.getCode()));
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("code", exc.getCode());
+
+        LOGGER.error("Postal code integration failed: code={}, status={}, path={}", exc.getCode(), status.value(), request.getRequestURI(), exc);
+
+        return ResponseEntity
+                .status(status)
+                .body(problem);
+    }
+
+    private String getPostalCodeErrorMessage(String code) {
+        return switch (code) {
+            case "POSTAL_CODE_QUOTA_EXCEEDED" -> "Postal code lookup is temporarily unavailable due to provider quota limits.";
+            case "POSTAL_CODE_RATE_LIMITED" -> "Postal code lookup is temporarily unavailable due to provider rate limits.";
+            case "POSTAL_CODE_PROVIDER_CONFLICT" -> "The postal code provider could not process the request.";
+            case "POSTAL_CODE_TIMEOUT" -> "The postal code provider did not respond in time.";
+            case "POSTAL_CODE_CONNECTION_ERROR" -> "Unable to connect to the postal code provider.";
+            default -> "An unexpected error occurred while retrieving postal code data.";
+        };
     }
 }
