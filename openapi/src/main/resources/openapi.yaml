@@ -5,7 +5,7 @@ info:
   description: A REST API for managing an Address Book.
 
 servers:
-  - url: http://localhost:8083/api
+  - url: http://localhost:8383/api
     description: Main API server
 
 paths:
@@ -147,6 +147,54 @@ paths:
                 items:
                   $ref: '#/components/schemas/Contact'
 
+  /postal-codes/{postalCode}:
+    get:
+      tags:
+        - postalCodes
+      description: Polish postal code lookup
+      summary: Polish postal code lookup
+      operationId: searchByPostalCode
+      parameters:
+        - name: postalCode
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[0-9]{2}-[0-9]{3}$'
+          example: '53-024'
+      responses:
+        '200':
+          description: Postal code lookup result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostalCodeResponse'
+        '400':
+          description: Invalid postal code format
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '502':
+          description: Postal code provider error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+        '503':
+          description: Postal code provider temporarily unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+        '504':
+          description: Postal code provider timeout
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
 components:
   schemas:
     Contact:
@@ -318,6 +366,32 @@ components:
           format: uri
         code:
           type: string
+    PostalCodeResponse:
+      type: object
+      required:
+        - postalCode
+        - cities
+      properties:
+        postalCode:
+          type: string
+          example: '53-024'
+        cities:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostalCodeCity'
+    PostalCodeCity:
+      type: object
+      required:
+        - name
+        - streets
+      properties:
+        name:
+          type: string
+          example: Wrocław
+        streets:
+          type: array
+          items:
+            type: string
   parameters:
     Accept-Language:
       name: Accept-Language

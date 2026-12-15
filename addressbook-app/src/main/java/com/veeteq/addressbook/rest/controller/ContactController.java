@@ -22,7 +22,7 @@ import java.util.List;
 @RestController
 @RequestMapping(path = "/api/addressbook")
 public class ContactController implements ContactsApi {
-    private final static Logger LOGGER = LoggerFactory.getLogger(ContactController.class.getSimpleName());
+    private final static Logger LOGGER = LoggerFactory.getLogger(ContactController.class);
 
     private final ContactService contactService;
 

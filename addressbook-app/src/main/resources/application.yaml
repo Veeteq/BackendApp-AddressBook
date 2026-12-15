@@ -47,3 +47,8 @@ application:
       - http://localhost:4201
       - http://192.168.56.104:4201
       - http://192.168.10.10:4201
+  postal-code:
+    api:
+      base-url: https://kodpocztowy.intami.pl
+      connect-timeout: 2s
+      read-timeout: 5s
