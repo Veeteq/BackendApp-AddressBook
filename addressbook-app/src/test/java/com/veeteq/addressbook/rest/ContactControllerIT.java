@@ -1,5 +1,6 @@
 package com.veeteq.addressbook.rest;
 
+import com.jayway.jsonpath.JsonPath;
 import com.veeteq.addressbook.model.Address;
 import com.veeteq.addressbook.model.Company;
 import com.veeteq.addressbook.model.Contact;
@@ -37,47 +38,64 @@ class ContactControllerIT {
 
     @Test
     void shouldCreatePerson() throws Exception {
+        long initialCount = repository.count();
+
         var payload = personJson();
-        mockMvc.perform(post("/api/addressbook/contacts")
+        var response = mockMvc.perform(post("/api/addressbook/contacts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.contactType").value("PERSON"))
                 .andExpect(jsonPath("$.firstName").value("John"))
                 .andExpect(jsonPath("$.lastName").value("Smith"))
                 .andExpect(jsonPath("$.version").value("0"))
-                .andExpect(jsonPath("$.tags.length()").value(2));
+                .andExpect(jsonPath("$.tags.length()").value(2))
+                .andReturn();
+        Number id  = JsonPath.read(response.getResponse().getContentAsString(), "$.id");
+        long contactId = id.longValue();
 
         List<Contact> contacts = repository.findAll();
+        assertThat(contacts).hasSize((int) (initialCount + 1));
 
-        assertThat(contacts).hasSize(4);
-        assertThat(contacts.getFirst()).isInstanceOf(Person.class);
+        var contact = repository.findById(contactId)
+                .orElseThrow(() -> new AssertionError("Created contact not found: " + contactId));
 
-        Person person = (Person) contacts.getFirst();
+        assertThat(contact).isInstanceOf(Person.class);
+        assertThat(contact.getContactType()).isEqualTo("person");
 
+        var person = (Person) contact;
         assertThat(person.getFirstName()).isEqualTo("John");
         assertThat(person.getLastName()).isEqualTo("Smith");
     }
 
     @Test
     void shouldCreateCompany() throws Exception {
+        long initialCount = repository.count();
+
         var payload = companyJson();
-        mockMvc.perform(post("/api/addressbook/contacts")
+        var response = mockMvc.perform(post("/api/addressbook/contacts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.contactType").value("COMPANY"))
                 .andExpect(jsonPath("$.companyName").value("ACME Ltd."))
                 .andExpect(jsonPath("$.version").value("0"))
-                .andExpect(jsonPath("$.taxId").value("US123456789"));
+                .andExpect(jsonPath("$.taxId").value("US123456789"))
+                .andReturn();
+        Number id  = JsonPath.read(response.getResponse().getContentAsString(), "$.id");
+        long contactId = id.longValue();
 
         List<Contact> contacts = repository.findAll();
+        assertThat(contacts).hasSize((int) (initialCount + 1));
 
-        assertThat(contacts).hasSize(4);
-        assertThat(contacts.getFirst()).isInstanceOf(Company.class);
+        var contact = repository.findById(contactId)
+                .orElseThrow(() -> new AssertionError("Created contact not found: " + contactId));
+        assertThat(contact).isInstanceOf(Company.class);
+        assertThat(contact.getContactType()).isEqualTo("company");
 
-        Company company = (Company) contacts.getFirst();
-
+        var company = (Company) contact;
         assertThat(company.getName()).isEqualTo("ACME Ltd.");
         assertThat(company.getTaxId()).isEqualTo("US123456789");
     }
@@ -154,6 +172,7 @@ class ContactControllerIT {
 
         // sanity check
         assertThat(repository.existsById(200L)).isTrue();
+        long initialCount = repository.count();
 
         // when
         mockMvc.perform(delete("/api/addressbook/contacts/{id}", 200L))
@@ -161,6 +180,7 @@ class ContactControllerIT {
 
         // then
         assertThat(repository.existsById(200L)).isFalse();
+        assertThat(repository.count()).isEqualTo(initialCount - 1);
     }
 
     @Test

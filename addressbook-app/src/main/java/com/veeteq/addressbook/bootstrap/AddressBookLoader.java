@@ -2,6 +2,8 @@ package com.veeteq.addressbook.bootstrap;
 
 import com.veeteq.addressbook.model.*;
 import com.veeteq.addressbook.repository.ContactRepository;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
@@ -17,9 +19,11 @@ import java.util.UUID;
 public class AddressBookLoader implements ApplicationRunner {
 
     private final ContactRepository contactRepository;
+    private final RandomStringUtils randomStringUtils;
 
     public AddressBookLoader(ContactRepository contactRepository) {
         this.contactRepository = contactRepository;
+        this.randomStringUtils = new RandomStringUtils();
     }
 
     @Override
@@ -37,15 +41,15 @@ public class AddressBookLoader implements ApplicationRunner {
     private Contact loadPerson() {
         var person = new Person();
         person.setId(getRandomLong());
-        person.setFirstName(getRandomString());
-        person.setLastName(getRandomString());
-        person.setDisplayName(getRandomString());
-        person.setBankAccountNumber(getRandomString());
+        person.setFirstName(getRandomString(20));
+        person.setLastName(getRandomString(20));
+        person.setDisplayName(getRandomString(30));
+        person.setBankAccountNumber(getRandomString(26));
         person.setAddress(new Address()
-                        .setCity(getRandomString())
-                        .setPostcode(getRandomString().substring(0, 10))
-                        .setStreet(getRandomString())
-                        .setCountry(getRandomString()));
+                        .setCity(getRandomString(10))
+                        .setPostcode(getRandomString(10))
+                        .setStreet(getRandomString(15))
+                        .setCountry(getRandomString(10)));
         person.setTags(Set.of("tag1", "tag2"));
 
         var saved = contactRepository.save(person);
@@ -55,15 +59,15 @@ public class AddressBookLoader implements ApplicationRunner {
     private Company loadCompany() {
         var company = new Company();
         company.setId(getRandomLong());
-        company.setName(getRandomString());
-        company.setDisplayName(getRandomString());
-        company.setBankAccountNumber(getRandomString());
-        company.setTaxId(getRandomString());
+        company.setName(getRandomString(20));
+        company.setDisplayName(getRandomString(20));
+        company.setBankAccountNumber(getRandomString(26));
+        company.setTaxId(getRandomString(12));
         company.setAddress(new Address()
-                        .setCity(getRandomString())
-                        .setPostcode(getRandomString().substring(0, 10))
-                        .setStreet(getRandomString())
-                        .setCountry(getRandomString()));
+                .setCity(getRandomString(10))
+                .setPostcode(getRandomString(10))
+                .setStreet(getRandomString(15))
+                .setCountry(getRandomString(10)));
         company.setTags(Set.of("tag3", "tag4"));
         var saved = contactRepository.save(company);
         return saved;
@@ -72,23 +76,23 @@ public class AddressBookLoader implements ApplicationRunner {
     private Employee loadEmployee() {
         var employee = new Employee();
         employee.setId(getRandomLong());
-        employee.setFirstName(getRandomString());
-        employee.setLastName(getRandomString());
-        employee.setBankAccountNumber(getRandomString());
-        employee.setJob(getRandomString());
+        employee.setFirstName(getRandomString(20));
+        employee.setLastName(getRandomString(20));
+        employee.setBankAccountNumber(getRandomString(26));
+        employee.setJob(getRandomString(15));
         employee.setSalary(getRandomDouble());
         employee.setAddress(new Address()
-                        .setCity(getRandomString())
-                        .setPostcode(getRandomString().substring(0, 10))
-                        .setStreet(getRandomString())
-                        .setCountry(getRandomString()));
+                .setCity(getRandomString(10))
+                .setPostcode(getRandomString(10))
+                .setStreet(getRandomString(15))
+                .setCountry(getRandomString(10)));
         employee.setTags(Set.of("tag2", "tag4"));
         var saved = contactRepository.save(employee);
         return saved;
     }
 
-    private static String getRandomString() {
-        return UUID.randomUUID().toString();
+    private String getRandomString(int length) {
+        return randomStringUtils.nextAlphabetic(length);
     }
 
     private static Long getRandomLong() {
