@@ -1,12 +1,11 @@
 package com.veeteq.addressbook.repository;
 
-import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
-
 import jakarta.persistence.EntityManager;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
 
-@Component
-@Profile(value = "prod")
+@Repository
+@Profile(value = {"qa", "prod"})
 public class UtilityRepositoryOracle implements UtilityRepository {
 
     private final EntityManager entityManager;

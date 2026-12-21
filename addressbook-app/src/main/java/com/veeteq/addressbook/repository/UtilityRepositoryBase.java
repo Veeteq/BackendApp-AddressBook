@@ -2,9 +2,9 @@ package com.veeteq.addressbook.repository;
 
 import jakarta.persistence.EntityManager;
 import org.springframework.context.annotation.Profile;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Repository;
 
-@Component
+@Repository
 @Profile(value = {"default", "test"})
 public class UtilityRepositoryBase implements UtilityRepository {
 

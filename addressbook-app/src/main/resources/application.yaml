@@ -19,6 +19,9 @@ spring:
       path: /v3/api-docs
       enabled: true
 
+  flyway:
+    enabled: false
+
 # Actuator
 management:
   endpoint:
@@ -45,8 +48,11 @@ application:
   cors:
     allowed-origins:
       - http://localhost:4201
+      - http://localhost:4203
       - http://192.168.56.104:4201
+      - http://192.168.56.104:4203
       - http://192.168.10.10:4201
+      - http://192.168.10.10:4203
   postal-code:
     api:
       base-url: https://kodpocztowy.intami.pl
