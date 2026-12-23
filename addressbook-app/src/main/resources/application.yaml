@@ -26,23 +26,16 @@ spring:
 management:
   endpoint:
     health:
-      show-details: always
-    shutdown:
-      enabled: true
+      show-details: never
+      probes:
+        enabled: true
   endpoints:
-    shutdown:
-      enabled: true
     web:
       exposure:
         include: health,info
-        #include=*
   info:
-    web:
-      enabled: true
     env:
       enabled: true
-  security:
-    enabled: false
 
 application:
   cors:

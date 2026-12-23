@@ -90,13 +90,29 @@ pipeline {
         stage('Health Check') {
             steps {
                 sh '''
-                    sleep 10
+                    set -eu
+
+                    HEALTH_URL="http://${VM_HOST}:${HOST_PORT}/actuator/health/readiness"
+
+                    echo "Waiting for Address Book readiness..."
+
                     for i in $(seq 1 30); do
-                        echo "Attempt $i"
-                        docker exec ${CONTAINER_NAME} curl -s http://localhost:${CONTAINER_PORT}/actuator/health | grep '"status":"UP"' && break
-                        sleep 1
+                        echo "Health check attempt $i/30"
+
+                        if curl --silent --show-error --fail \
+                            --max-time 3 \
+                            "$HEALTH_URL" | grep -q '"status":"UP"'; then
+
+                            echo "Address Book is ready."
+                            exit 0
+                        fi
+
+                        sleep 2
                     done
-                    echo "Health check passed"
+
+                    echo "ERROR: Address Book did not become ready."
+                    docker logs --tail 100 "${CONTAINER_NAME}"
+                    exit 1
                 '''
             }
         }
