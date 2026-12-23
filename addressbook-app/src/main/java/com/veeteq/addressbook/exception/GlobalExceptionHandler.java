@@ -56,7 +56,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                         fieldError -> Objects.requireNonNullElse(fieldError.getDefaultMessage(),"Invalid value"), (first, second) -> first));
 
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,"Request validation failed");
-
         problemDetail.setTitle("Validation failed");
         problemDetail.setProperty("errors", errors);
         problemDetail.setProperty("code", ErrorCode.VALIDATION_FAILED);
@@ -84,10 +83,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         LOGGER.error("Unhandled exception", exception);
 
         var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,"An unexpected error occurred");
-
         problemDetail.setTitle("Internal server error");
         problemDetail.setProperty("code", ErrorCode.INTERNAL_SERVER_ERROR);
-
         return problemDetail;
     }
 
@@ -101,7 +98,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         };
 
         ProblemDetail problem = ProblemDetail.forStatus(status);
-
         problem.setTitle("Postal code lookup unavailable");
         problem.setDetail(getPostalCodeErrorMessage(exc.getCode()));
         problem.setInstance(URI.create(request.getRequestURI()));
@@ -112,6 +108,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity
                 .status(status)
                 .body(problem);
+    }
+
+    @ExceptionHandler(ContactConstraintException.class)
+    public ProblemDetail handleContactInUseException(ContactConstraintException exception) {
+
+        var problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problemDetail.setTitle("Contact cannot be deleted");
+        problemDetail.setProperty("code", ErrorCode.CONTACT_CONSTRAINT_VIOLATION);
+        return problemDetail;
     }
 
     private String getPostalCodeErrorMessage(String code) {
