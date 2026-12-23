@@ -1,5 +1,6 @@
 package com.veeteq.addressbook.service.jpa;
 
+import com.veeteq.addressbook.exception.ContactConstraintException;
 import com.veeteq.addressbook.exception.ContactNotFoundException;
 import com.veeteq.addressbook.exception.ContactTypeChangeException;
 import com.veeteq.addressbook.mapper.ContactMapper;
@@ -12,13 +13,16 @@ import com.veeteq.addressbook.rest.dto.*;
 import com.veeteq.addressbook.service.ContactService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.sql.SQLException;
 import java.util.ConcurrentModificationException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -76,7 +80,15 @@ public class ContactServiceJpa implements ContactService {
     @Override
     public void deleteContactById(Long id) {
         if (!contactRepository.existsById(id)) throw new ContactNotFoundException(id);
-        contactRepository.deleteById(id);
+
+        try {
+            contactRepository.deleteById(id);
+            contactRepository.flush();
+        } catch (DataIntegrityViolationException exc) {
+            if (isContactReferencedByDocuments(exc)) {
+                throw new ContactConstraintException(id);
+            }
+        }
     }
 
     @Override
@@ -98,4 +110,30 @@ public class ContactServiceJpa implements ContactService {
         throw new ContactTypeChangeException();
     }
 
+    private boolean isContactReferencedByDocuments(Throwable exception) {
+        var cause = exception;
+
+        while (cause != null) {
+            if (cause instanceof SQLException sqlException) {
+
+                // PostgreSQL
+                if ("23503".equals(sqlException.getSQLState()) && containsConstraintName(sqlException, "fk_documents_cprt_id")) {
+                    return true;
+                }
+
+                // Oracle
+                if (sqlException.getErrorCode() == 2292 && containsConstraintName(sqlException, "FK_DOCUMENTS_CPRTY_ID")) {
+                    return true;
+                }
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    private boolean containsConstraintName(SQLException exception, String constraintName) {
+        return exception.getMessage() != null && exception.getMessage()
+                .toLowerCase(Locale.ROOT)
+                .contains(constraintName.toLowerCase(Locale.ROOT));
+    }
 }
